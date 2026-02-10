@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeno Forms - Simple Form Builder</title>
+     <link rel="icon" type="image/png" href="/favicon.png">
+    <style>
+        /* CSS Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f3e5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            color: #4a148c;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: none;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: #6a1b9a;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #7e57c2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #673ab7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(126, 87, 194, 0.3);
+        }
+
+        /* Forms List */
+        .forms-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .forms-container h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        /* Loading & Empty States */
+        .loading, .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .loading {
+            font-size: 1.1rem;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            color: #666;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            color: #999;
+        }
+
+        /* Form Card */
+        .form-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: #7e57c2;
+            transform: translateY(-2px);
+        }
+
+        .form-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        .form-card p {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .form-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #999;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 15px;
+        }
+
+        .form-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-meta {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .form-actions {
+                width: 100%;
+            }
+
+            .btn-small {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <img src="logo.png" alt="Zeno Forms" style="max-width: 250px; margin-bottom: 10px;">
+        <p>Create beautiful projects in seconds</p>
+    </header>
+
+    <div class="container">
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <div>
+                <strong id="form-count">0 projects</strong> created
+                <span id="user-greeting" style="margin-left: 10px; color: #7e57c2; display: none;"></span>
+            </div>
+            <div class="header-buttons">
+                <a href="login.html" id="login-btn" class="btn btn-secondary" style="display: none;">Login</a>
+                <a href="create.html" id="create-btn" class="btn btn-primary">+ Create New Project</a>
+                <button id="logout-btn" class="btn btn-secondary" onclick="logout()" style="display: none; margin-left: 10px;">Logout</button>
+            </div>
+        </div>
+
+        <!-- Forms List -->
+        <div class="forms-container">
+            <h2>Your Projects</h2>
+            <div id="forms-list">
+                <!-- Loading state -->
+                <div class="loading">
+                    Loading forms...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        let forms = [];
+
+        // Check Auth
+        function checkAuth() {
+            const user = JSON.parse(localStorage.getItem('zeno_user'));
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const createBtn = document.getElementById('create-btn');
+            const greeting = document.getElementById('user-greeting');
+
+            if (user) {
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'inline-block';
+                greeting.style.display = 'inline';
+                greeting.textContent = `Hi, ${user.username}`;
+            } else {
+                loginBtn.style.display = 'inline-block';
+                logoutBtn.style.display = 'none';
+                greeting.style.display = 'none';
+            }
+        }
+
+        // ============================================
+        // API FUNCTIONS
+        // ============================================
+        
+        /**
+         * Fetch all forms from the server
+         */
+        async function fetchForms() {
+            try {
+                const response = await fetch('/api/forms');
+                if (!response.ok) throw new Error('Failed to fetch forms');
+                const data = await response.json();
+                forms = data.forms || [];
+                renderForms();
+            } catch (error) {
+                console.error('Error fetching forms:', error);
+                showToast('Failed to load forms. Please refresh the page.', 'error');
+                renderEmptyState();
+            }
+        }
+
+        /**
+         * Fetch response count for a specific form
+         */
+        async function fetchResponseCount(formId) {
+            try {
+                const response = await fetch(`/api/forms/${formId}/responses`);
+                if (!response.ok) return 0;
+                const data = await response.json();
+                return data.responses ? data.responses.length : 0;
+            } catch (error) {
+                console.error('Error fetching response count:', error);
+                return 0;
+            }
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        
+        /**
+         * Render all forms in the list
+         */
+        async function renderForms() {
+            const formsList = document.getElementById('forms-list');
+            
+            if (forms.length === 0) {
+                renderEmptyState();
+                updateFormCount(0);
+                return;
+            }
+
+            // Build HTML for all form cards
+            let html = '';
+            
+            for (const form of forms) {
+                // Get response count (in real app, this would be optimized)
+                const responseCount = await fetchResponseCount(form.id);
+                const questionCount = form.questions ? form.questions.length : 0;
+                const createdDate = new Date(form.createdAt).toLocaleDateString();
+                
+                html += `
+                    <div class="form-card" onclick="viewForm('${form.id}')">
+                        <h3>${escapeHtml(form.title)}</h3>
+                        <p>${escapeHtml(form.description || 'No description')}</p>
+                        <div class="form-meta">
+                            <div class="form-stats">
+                                <span>📝 ${questionCount} questions</span>
+                                <span>📊 ${responseCount} responses</span>
+                                <span>📅 ${createdDate}</span>
+                            </div>
+                            <div class="form-actions" onclick="event.stopPropagation()">
+                                <button class="btn btn-small btn-success" onclick="copyLink('${form.id}')">
+                                    📋 Copy Link
+                                </button>
+                                <button class="btn btn-small btn-secondary" onclick="viewResponses('${form.id}')">
+                                    View Responses
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            formsList.innerHTML = html;
+            updateFormCount(forms.length);
+        }
+
+        /**
+         * Render empty state when no forms exist
+         */
+        function renderEmptyState() {
+            const formsList = document.getElementById('forms-list');
+            formsList.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <h3>No projects yet</h3>
+                    <p>Create your first project to start collecting responses</p>
+                    <a href="create.html" class="btn btn-primary">Create Your First Project</a>
+                </div>
+            `;
+        }
+
+        /**
+         * Update the form count display
+         */
+        function updateFormCount(count) {
+            const formCountEl = document.getElementById('form-count');
+            formCountEl.textContent = `${count} ${count === 1 ? 'project' : 'projects'}`;
+        }
+
+        // ============================================
+        // USER ACTIONS
+        // ============================================
+        
+        /**
+         * Navigate to the form view page
+         */
+        function viewForm(formId) {
+            window.location.href = `/form.html?id=${formId}`;
+        }
+
+        /**
+         * Navigate to the responses page
+         */
+        function viewResponses(formId) {
+            window.location.href = `/responses.html?id=${formId}`;
+        }
+
+        /**
+         * Copy the public form link to clipboard
+         */
+        async function copyLink(formId) {
+            const link = `${window.location.origin}/form.html?id=${formId}`;
+            
+            try {
+                await navigator.clipboard.writeText(link);
+                showToast('Link copied to clipboard! 🎉');
+            } catch (error) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = link;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    showToast('Link copied to clipboard! 🎉');
+                } catch (err) {
+                    showToast('Failed to copy link', 'error');
+                }
+                
+                document.body.removeChild(textArea);
+            }
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        
+        /**
+         * Show a toast notification
+         */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        /**
+         * Escape HTML to prevent XSS
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function logout() {
+            localStorage.removeItem('zeno_user');
+            window.location.reload();
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        
+        // Load forms when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            fetchForms();
+        });
+    </script>
+</body>
+</html>
